@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetellAI — Product Voice Agent Dashboard</title>
+  <meta name="description" content="Monitor your RetellAI voice agent that reads product data from Excel and answers customer queries in real-time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- ── SIDEBAR ─────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8"  y1="23" x2="16" y2="23"/>
+        </svg>
+      </div>
+      <span class="logo-text">RetellAI POC</span>
+    </div>
+
+    <nav class="nav">
+      <a href="#" class="nav-item active" id="nav-products" onclick="showSection('products')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Product Catalog
+      </a>
+      <a href="#" class="nav-item" id="nav-calls" onclick="showSection('calls')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.07 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16z"/></svg>
+        Call Logs
+      </a>
+      <a href="#" class="nav-item" id="nav-setup" onclick="showSection('setup')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Setup Guide
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-pill" id="server-status">
+        <span class="status-dot active"></span>
+        Server Online
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ───────────────────────────────────── -->
+  <main class="main">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="page-title">Product Catalog</h1>
+        <p id="page-subtitle">Live data from products.xlsx — ask questions via phone</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" id="reload-btn" onclick="reloadData()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Reload Data
+        </button>
+        <div class="live-badge" id="live-badge">
+          <span class="pulse-dot"></span>
+          LIVE
+        </div>
+      </div>
+    </header>
+
+    <!-- ── SECTION: PRODUCTS ───────────────────── -->
+    <section class="section active" id="section-products">
+      <!-- Stats Row -->
+      <div class="stats-row" id="stats-row">
+        <div class="stat-card shimmer" id="stat-total">
+          <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+          <div class="stat-info"><span class="stat-value" id="stat-total-val">—</span><span class="stat-label">Total Products</span></div>
+        </div>
+        <div class="stat-card shimmer" id="stat-instock">
+          <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="stat-info"><span class="stat-value" id="stat-instock-val">—</span><span class="stat-label">In Stock</span></div>
+        </div>
+        <div class="stat-card shimmer" id="stat-low">
+          <div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="stat-info"><span class="stat-value" id="stat-low-val">—</span><span class="stat-label">Low Stock</span></div>
+        </div>
+        <div class="stat-card shimmer" id="stat-oos">
+          <div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <div class="stat-info"><span class="stat-value" id="stat-oos-val">—</span><span class="stat-label">Out of Stock</span></div>
+        </div>
+        <div class="stat-card shimmer" id="stat-avg">
+          <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div class="stat-info"><span class="stat-value" id="stat-avg-val">—</span><span class="stat-label">Avg Price</span></div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Search products…" oninput="filterTable()" />
+        </div>
+        <select id="cat-filter" onchange="filterTable()">
+          <option value="">All Categories</option>
+        </select>
+        <select id="stock-filter" onchange="filterTable()">
+          <option value="">All Stock</option>
+          <option value="In Stock">In Stock</option>
+          <option value="Low Stock">Low Stock</option>
+          <option value="Out of Stock">Out of Stock</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table class="data-table" id="products-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price (INR)</th>
+              <th>Stock</th>
+              <th>Rating</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="products-body">
+            <tr><td colspan="7" class="loading-cell"><div class="spinner"></div>Loading products…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── SECTION: CALLS ──────────────────────── -->
+    <section class="section" id="section-calls">
+      <div class="calls-header">
+        <div class="calls-title-wrap">
+          <h2>Call Logs</h2>
+          <span class="call-count-badge" id="call-count-badge">0 calls</span>
+        </div>
+        <button class="btn btn-ghost" onclick="loadCallLogs()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+      </div>
+      <div id="calls-list">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.07 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16z"/></svg>
+          </div>
+          <p>No calls yet.</p>
+          <small>Make a web call from the RetellAI dashboard to see logs here.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION: SETUP ──────────────────────── -->
+    <section class="section" id="section-setup">
+      <div class="setup-grid">
+
+        <div class="setup-card">
+          <div class="setup-step-num">1</div>
+          <h3>Install Python dependencies</h3>
+          <pre><code>pip install -r requirements.txt</code></pre>
+          <p>This installs FastAPI, uvicorn, pandas, openai, and retell-sdk.</p>
+        </div>
+
+        <div class="setup-card">
+          <div class="setup-step-num">2</div>
+          <h3>Generate the Excel data file</h3>
+          <pre><code>python create_data.py</code></pre>
+          <p>Creates <code>data/products.xlsx</code> with 20 sample tech products.</p>
+        </div>
+
+        <div class="setup-card">
+          <div class="setup-step-num">3</div>
+          <h3>Start the FastAPI server</h3>
+          <pre><code>uvicorn backend.main:app --reload --port 8000</code></pre>
+          <p>The server serves this dashboard at <strong>http://localhost:8000</strong></p>
+        </div>
+
+        <div class="setup-card">
+          <div class="setup-step-num">4</div>
+          <h3>Expose via ngrok</h3>
+          <pre><code>ngrok http 8000</code></pre>
+          <p>Copy the <code>wss://xxxx.ngrok-free.app</code> URL for the next step.</p>
+        </div>
+
+        <div class="setup-card">
+          <div class="setup-step-num">5</div>
+          <h3>Create the RetellAI Agent</h3>
+          <pre><code>python backend/agent_setup.py create \
+  --llm-url wss://xxxx.ngrok-free.app/llm-websocket</code></pre>
+          <p>This creates the Custom LLM + Agent in your RetellAI account.</p>
+        </div>
+
+        <div class="setup-card">
+          <div class="setup-step-num">6</div>
+          <h3>Make a Web Call</h3>
+          <pre><code>→ RetellAI Dashboard → Your Agent → "Test" → Web Call</code></pre>
+          <p>Ask questions like: <em>"What's the price of iPhone 15?"</em> or <em>"Which laptops are in stock?"</em></p>
+        </div>
+
+        <div class="setup-card highlight-card">
+          <div class="setup-step-num">💡</div>
+          <h3>Optional: OpenAI for smarter responses</h3>
+          <pre><code>OPENAI_API_KEY=sk-... # add to .env</code></pre>
+          <p>Without it, the system uses a built-in rule-based engine. With it, you get GPT-4o-powered natural language understanding.</p>
+        </div>
+
+        <div class="setup-card highlight-card">
+          <div class="setup-step-num">🔄</div>
+          <h3>Live data reload</h3>
+          <pre><code>POST http://localhost:8000/api/reload-data</code></pre>
+          <p>Edit <code>data/products.xlsx</code> and hit Reload — no restart needed. The voice agent will answer with the latest data instantly.</p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
